@@ -65,7 +65,7 @@
                   </li>
                   {% endcomment %}
                   <li>
-                  <a href="/" aria-label="Cookie Settings" class="footer__menu-link optanon-show-settings">Cookie Settings</a>
+                  <a href="/" aria-label="Cookie Settings" class="footer__menu-link optanon-show-settings">{{ section.settings.cookie_text }}</a>
                   </li>
                   {% endif %}
                 </ul>
@@ -258,7 +258,12 @@
       "type": "text",
       "id": "exclusive_beans",
       "label": "Student Beans Link Label"
-    }
+    },
+    {
+      "type": "text",
+      "id": "cookie_text",
+      "label": "Cookie/Privacy Text"
+    },
   ]
 }
 {% endschema %}
