@@ -58,16 +58,18 @@
                       </a>
                     </li>
                   {% endfor %}
-                  {% if forloop.index0 == 0 %}
                   {% comment %}
+                  {% if forloop.index0 == 0 %}
+                  
                   <li>
                     <a class="footer__menu-link" href="#" data-acsb-custom-trigger="true"> Accessibility </a>
                   </li>
-                  {% endcomment %}
+                  
                   <li>
                   <a href="/" aria-label="Cookie Settings" class="footer__menu-link optanon-show-settings">Cookie Settings</a>
                   </li>
                   {% endif %}
+                   {% endcomment %}
                 </ul>
               {% endif %}
             </div>
