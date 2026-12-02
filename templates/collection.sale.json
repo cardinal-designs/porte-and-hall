@@ -22,7 +22,9 @@
     },
     "26a1e124-7e29-4c8e-98b9-6cd84ce95d2c": {
       "type": "page-hero",
-      "custom_css": [],
+      "custom_css": [
+        "@media (max-width: 749px) {.page-hero__text {font-size: 20px;}}"
+      ],
       "settings": {
         "heading": "The Winter Sale",
         "text": "A fresh welcome for less. Shop select styles up to 50% off.",
