@@ -24,8 +24,8 @@
       "type": "page-hero",
       "custom_css": [],
       "settings": {
-        "heading": "Sale",
-        "text": "Up to 50% off while they last.",
+        "heading": "The Winter Sale",
+        "text": "A fresh welcome for less. Shop select styles up to 50% off.",
         "small_text": "Prices as marked. Select mats marked Final Sale.",
         "swap-fonts": false
       }
@@ -33,6 +33,7 @@
     "product-grid": {
       "type": "main-collection-product-grid",
       "settings": {
+        "enable_load_more": false,
         "products_per_page": 50,
         "image_ratio": "adapt",
         "show_secondary_image": false,
