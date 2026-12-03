@@ -111,7 +111,12 @@
 
         {% if shop.customer_accounts_enabled %}
           {% unless page.handle == 'outdoor' %}
-            <div>
+            {%- comment -%}
+              Signed out, <shopify-account> still renders an empty 44px button on mobile
+              (its slotted icon is .hide-mobile), leaving a gap between search and cart.
+              Hide the whole block on mobile unless a customer is signed in.
+            {%- endcomment -%}
+            <div{% unless customer %} class="hide-mobile"{% endunless %}>
               <shopify-account menu="customer-account-main-menu">
                 <div slot="signed-out-avatar">
                   <div
@@ -177,8 +182,8 @@
 
     {% if section.settings.enable_search %}
       <div class="header__search" id="HeaderSearch" aria-hidden="true">
-        <predictive-search class="page-width header__predictive">
-          <div class="header__search-container">
+        <predictive-search class="header__predictive">
+          <div class="header__search-container page-width">
             <form action="{{ routes.search_url }}" method="get" role="search" class="header__search-form">
               <div class="header__search-group">
                 <label class="visually-hidden" for="Search-In-Modal">{{ 'general.search.search' | t }}</label>

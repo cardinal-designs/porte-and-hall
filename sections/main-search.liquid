@@ -116,7 +116,7 @@
           {%- else -%}
             <div class="collection">
               {% paginate search.results by section.settings.products_per_page %}
-                <ul id="product-grid" data-id="{{ section.id }}" class="product-grid list-unstyled">
+                <ul id="product-grid" data-id="{{ section.id }}" class="product-grid product-grid-4 list-unstyled">
                   {%- for product in search.results -%}
                     {%- if product.object_type != 'product' -%}
                       {%- continue -%}
@@ -131,7 +131,11 @@
                       assign card_title = grouped_collection.title | default: product.title
                     %}
                     <li class="product-grid__item">
-                      {% render 'grouped-product-card',
+                      {%- comment -%}
+                        Same card as the collection grid (no swatches / Shop Now), so the search
+                        results match the collection page at every breakpoint.
+                      {%- endcomment -%}
+                      {% render 'grouped-product-card-4',
                         product_card_product: product,
                         collection: grouped_collection,
                         title: card_title,

@@ -218,6 +218,8 @@ if (!customElements.get('predictive-search')) {
       this.results.hidden = false;
       this.input.setAttribute('aria-expanded', 'true');
       this.setAttribute('open', '');
+      // Header dropdown: lock page scroll while results are showing (matches the Rebuy dropdown).
+      if (this.closest('.header__search')) document.documentElement.classList.add('predictive-search-lock');
     }
 
     close(clear = false) {
@@ -226,6 +228,7 @@ if (!customElements.get('predictive-search')) {
       this.input.setAttribute('aria-expanded', 'false');
       this.input.removeAttribute('aria-activedescendant');
       this.removeAttribute('open');
+      document.documentElement.classList.remove('predictive-search-lock');
       this.activeIndex = -1;
       if (clear) {
         this.results.innerHTML = '';

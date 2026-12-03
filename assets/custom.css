@@ -557,8 +557,9 @@ button.rebuy-button.is-disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  /* 6px of empty viewBox on each side of the glyph: trim it so spacing is measured glyph to glyph */
   margin: 0 -6px;
   padding: 0;
   background: none;
@@ -566,9 +567,48 @@ button.rebuy-button.is-disabled {
   cursor: pointer;
 }
 
+/* The search glyph only fills ~2/3 of its 20x20 viewBox, so a 34px box draws ~23px:
+   the same visual size as the other header icons below. */
 .header__icon--search .icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+}
+
+/* Header icons share one visual size (~23px): the cart was 28px tall, account 19px. */
+.header__icon--cart {
+  height: 24px;
+}
+
+.header__icon--cart .icon {
+  width: 17px;
+  height: 24px;
+}
+
+.header__icon--account .icon {
+  width: 22px;
+  height: 23px;
+}
+
+.header__icon--menu .icon {
+  width: 28px;
+  height: 18px;
+}
+
+/* Even spacing between icons: 24px tablet/desktop, 16px mobile (set below).
+   <shopify-account> draws a 44px-min button around a 22px icon, adding 11px of hidden space
+   each side; its avatar-size variable sets that min size, so let it shrink to its content.
+   The signed-in avatar is 28px to sit with the 22-24px icons. base.css also adds 4px left of the menu icon. */
+.header__icons {
+  column-gap: 24px;
+}
+
+shopify-account {
+  --shopify-account-avatar-size: 0px;
+  --shopify-account-signed-in-avatar-size: 28px;
+}
+
+.header__icon--menu {
+  margin-left: 0;
 }
 
 .header__icon--search .icon path,
@@ -608,10 +648,25 @@ button.rebuy-button.is-disabled {
 
 @media screen and (max-width: 768px) {
 
-  .header__icon--search,
-  .header__icon--search .icon {
-    width: 30px;
-    height: 30px;
+  /* With search added (and the account avatar when signed in) the icons pushed the menu
+     icon off-screen. Icons keep their natural width; the logo column shrinks if needed. */
+  .header--inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .header__logo {
+    max-width: 100%;
+    justify-self: start;
+  }
+
+  .header__logo img,
+  .header__logo svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .header__icons {
+    column-gap: 16px;
   }
 
 }

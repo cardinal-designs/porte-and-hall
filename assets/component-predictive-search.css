@@ -68,11 +68,16 @@ predictive-search.is-loading .header__search-button {
 }
 
 /*================ Dropdown ================*/
+/* Styled after the Rebuy Smart Search dropdown (updates/rebuy-search theme). */
 .predictive-search {
+  --ps-muted: #9e9890;
+  --ps-gutter: 80px;
   container-type: inline-size;
   background: var(--white);
   color: var(--blue);
   text-align: left;
+  font-family: brandon, sans-serif;
+  letter-spacing: 0.3px;
 }
 
 .predictive-search[hidden] {
@@ -81,6 +86,7 @@ predictive-search.is-loading .header__search-button {
 
 /* Search page: floating dropdown under the input */
 .template-search__search .predictive-search {
+  --ps-gutter: 20px;
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
@@ -92,82 +98,101 @@ predictive-search.is-loading .header__search-button {
   box-shadow: 0 1px 10px #00000030;
 }
 
-/* Header: results expand inside the existing white search panel */
+/* Header: full-width panel under the search bar, black rule above
+   (the panel's own black bottom border closes it off). */
 .header__search .predictive-search {
-  max-width: 1100px;
-  margin: 20px auto 0;
-  max-height: calc(100vh - var(--header-height) - 140px);
-  max-height: calc(100dvh - var(--header-height) - 140px);
+  /* Hangs directly under the header, full width (see "Header search panel" below). */
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  max-height: min(640px, calc(100vh - var(--header-height, 176px)));
+  max-height: min(640px, calc(100dvh - var(--header-height, 176px)));
   overflow-y: auto;
-  border-top: 1px solid var(--beige);
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--beige) transparent;
+}
+
+html.predictive-search-lock,
+html.predictive-search-lock body {
+  overflow: hidden;
 }
 
 .predictive-search__results {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-  padding: 24px 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px var(--ps-gutter) 40px;
 }
 
-@container (min-width: 760px) {
-  .predictive-search__results--has-sidebar {
-    grid-template-columns: 220px 1fr;
-    column-gap: 40px;
-  }
-}
-
-.predictive-search__sidebar {
-  display: grid;
-  gap: 24px;
-  align-content: start;
+.predictive-search__group--products {
+  margin-bottom: 12px;
 }
 
 .predictive-search__heading {
-  margin-bottom: 12px;
-  font-size: 14px;
-  color: var(--blue);
+  margin: 0 0 12px;
+  font-family: brandon, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 120%;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ps-muted);
 }
 
-.predictive-search__list li + li {
-  margin-top: 6px;
+/* Collections and suggested searches: inline text links */
+.predictive-search__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 
 .predictive-search__query {
   display: block;
-  padding: 4px 0;
-  color: var(--blue-secondary);
-  text-decoration: none;
   font-size: 16px;
-}
-
-/* query.styled_text wraps the untyped part in <mark> */
-.predictive-search__query mark {
-  background: none;
+  line-height: 22px;
+  letter-spacing: 0.3px;
   color: inherit;
-  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .predictive-search__query:hover,
+.predictive-search__query:focus-visible,
 .predictive-search__query[aria-selected="true"] {
-  color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--gold);
+}
+
+.predictive-search :is(a, button):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 /*================ Product cards ================*/
 /* Cards are the theme's grouped-product-card (component-product-card.css);
-   only the grid and the keyboard-selection state are styled here. */
+   only the grid, sizing and the keyboard-selection state are styled here. */
 .predictive-search__products {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 30px 16px;
+  gap: 24px 12px;
 }
 
 @container (min-width: 700px) {
   .predictive-search__products {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 20px;
+    gap: 36px 20px;
+  }
+}
+
+@container (min-width: 1100px) {
+  .predictive-search__products {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
@@ -176,38 +201,49 @@ predictive-search.is-loading .header__search-button {
 }
 
 .predictive-search__product[aria-selected="true"] {
-  outline: 1px solid var(--blue);
+  outline: 1px solid var(--gold);
 }
 
-/* No hover effects on dropdown cards: keep the primary image only. */
-.predictive-search .product-card__image .aspect-ratio:nth-child(2) {
+/* No hover image swap or discount flag in the dropdown: primary image only. */
+.predictive-search .product-card__image .aspect-ratio:nth-child(2),
+.predictive-search .product-card__discount-flag {
   display: none;
 }
 
-/* Compact theme card: same content, scaled down to fit the dropdown.
-   Scoped to .predictive-search so collection/search grids are unaffected. */
 .predictive-search .product-card {
-  gap: 6px;
+  gap: 0;
+}
+
+.predictive-search .product-card__image {
+  margin-bottom: 14px;
 }
 
 .predictive-search .product-card__image-label {
-  bottom: 10px;
-  padding: 4px 7px;
-  font-size: 10px;
+  bottom: 12px;
+  padding: 6px 8px;
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 1px;
 }
 
 .predictive-search .product-card__title .h3 {
   display: block;
   font-size: 13px;
-  line-height: 125%;
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 1.5px;
 }
 
 .predictive-search .product-card__title .body {
   display: block;
   margin-top: 2px;
-  font-size: 14px;
-  line-height: 130%;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.predictive-search .product-card a:hover .product-card__title .h3 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Judge.me badge is inline markup whose line box is shorter than the stars,
@@ -223,7 +259,7 @@ predictive-search.is-loading .header__search-button {
 }
 
 .predictive-search .xtreviewbadge.jdgm-widget {
-  margin: 0 0 4px !important;
+  margin: 8px 0 0 !important;
 }
 
 .predictive-search .jdgm-prev-badge__stars {
@@ -242,9 +278,13 @@ predictive-search.is-loading .header__search-button {
 }
 
 .predictive-search .product-card__price {
-  margin-top: 0 !important;
-  font-size: 14px;
-  line-height: 130%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 4px !important;
+  font-size: 15px;
+  line-height: 1.3;
 }
 
 /* Swatches and "Shop Now" are hidden in the dropdown; the image and title still link to the product. */
@@ -255,12 +295,7 @@ predictive-search.is-loading .header__search-button {
 
 /*================ Footer / empty ================*/
 .predictive-search__footer {
-  grid-column: 1 / -1;
-  position: sticky;
-  bottom: 0;
-  margin: 0 -20px;
-  padding: 16px 20px;
-  background: var(--white);
+  padding-top: 20px;
   border-top: 1px solid var(--beige);
 }
 
@@ -268,14 +303,22 @@ predictive-search.is-loading .header__search-button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
   text-decoration: none;
+  color: var(--gold);
 }
 
 .predictive-search__view-all .icon {
   width: 14px;
   height: 10px;
   transition: transform 0.2s ease;
+}
+
+.predictive-search__view-all .icon path {
+  fill: currentColor;
 }
 
 .predictive-search__view-all:hover .icon,
@@ -289,11 +332,54 @@ predictive-search.is-loading .header__search-button {
 }
 
 .predictive-search__empty {
-  grid-column: 1 / -1;
-  color: var(--blue-secondary);
+  margin: 0;
+  font-family: louize, serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 130%;
+  letter-spacing: 0;
+  color: inherit;
 }
 
 /*================ Header search panel ================*/
+/* Positioned like the reference (Rebuy) dropdown: the white search bar covers the header
+   itself (logo row + nav, below the announcement bar) with the input centred in it, and the
+   results open directly under the header. base.css anchors .header__search below the whole
+   header wrapper with black borders; this re-anchors it to <header class="header">. */
+.header:has(> .header--inner > .header__search) {
+  position: relative;
+}
+
+.header__search {
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border-top: 0;
+  border-bottom: 0;
+}
+
+.header__search predictive-search {
+  position: static;
+  width: 100%;
+}
+
+/* Search icon on the left of the input, gold underline on focus, muted close (×) on the right. */
+.header__search-group {
+  gap: 12px;
+  transition: border-bottom-color 0.2s ease;
+}
+
+.header__search-group:focus-within {
+  border-bottom-color: var(--gold);
+}
+
+.header__search-container .header__search-button {
+  order: -1;
+}
+
 .header__search-input {
   background: transparent;
   font-family: brandon, sans-serif;
@@ -308,19 +394,46 @@ predictive-search.is-loading .header__search-button {
   outline: none;
 }
 
-.header__search-group:focus-within {
-  border-bottom-color: var(--blue);
+.header__search-container .header__search-close {
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.header__search-container .header__search-close:hover,
+.header__search-container .header__search-close:focus-visible {
+  opacity: 1;
+}
+
+@media screen and (max-width: 1050px) {
+  .predictive-search {
+    --ps-gutter: 40px;
+  }
+
+  .predictive-search__results {
+    padding-top: 24px;
+    padding-bottom: 32px;
+  }
 }
 
 @media screen and (max-width: 768px) {
-  .header__search {
-    padding: 16px 0;
+  .predictive-search {
+    --ps-gutter: 20px;
   }
 
   .header__search .predictive-search {
-    margin-top: 16px;
-    max-height: calc(100vh - var(--mobile-header-height) - 110px);
-    max-height: calc(100dvh - var(--mobile-header-height) - 110px);
+    max-height: calc(100vh - var(--header-height, 92px));
+    max-height: calc(100dvh - var(--header-height, 92px));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .predictive-search__results {
+    gap: 24px;
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+
+  .predictive-search__heading {
+    font-size: 11px;
   }
 
   .header__search-group {
@@ -332,26 +445,65 @@ predictive-search.is-loading .header__search-button {
     font-size: 16px;
   }
 
-  .predictive-search__results {
-    padding: 20px 0 0;
+  .predictive-search .product-card__image {
+    margin-bottom: 8px;
   }
 
-  .predictive-search__footer {
-    margin: 0;
-    padding: 14px 0;
+  .predictive-search .product-card__image-label {
+    bottom: 10px;
+    padding: 4px 6px;
+    font-size: 8px;
   }
 
-  .template-search__search .predictive-search__results {
-    padding: 20px 16px 0;
+  .predictive-search .product-card__title .h3 {
+    font-size: 12px;
+    letter-spacing: 1px;
   }
 
-  .template-search__search .predictive-search__footer {
-    margin: 0 -16px;
-    padding: 14px 16px;
+  .predictive-search .product-card__title .body {
+    font-size: 14px;
+  }
+
+  .predictive-search .product-card__price {
+    font-size: 13px;
   }
 }
 
 /*================ Search results page ================*/
+
+@media screen and (min-width: 769px) {
+
+  .template-search .collection-filters__dropdown-button {
+    font-size: 16px;
+    color: var(--blue) !important;
+  }
+
+  .template-search .collection-filters__slideout .collection-filters__filter-label {
+    font-size: 14px;
+    color: var(--blue) !important;
+  }
+
+  .template-search .collection-filters__filters .js-clear-all-filters {
+    margin-bottom: 60px;
+  }
+
+}
+
+/* 769–1023px: the 276px filter sidebar left 3 columns of ~120–190px cards (badges overflowed).
+   Use 2 columns and a slightly narrower sidebar so cards are ~215–315px wide. */
+@media screen and (min-width: 769px) and (max-width: 1023px) {
+
+  .template-search .collection-grid__inner {
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+    column-gap: 30px;
+  }
+
+  .template-search .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
 .template-search__header {
   text-align: center;
   margin-bottom: 40px;
@@ -382,8 +534,17 @@ predictive-search.is-loading .header__search-button {
 }
 
 @media screen and (max-width: 768px) {
+  /* The fixed mobile header is taller than main#MainContent's hard-coded 92px offset (base.css),
+     so it covered the title. Add the difference (--header-height is measured in theme.liquid) plus 20px. */
   .template-search__header {
     margin-bottom: 24px;
+    padding-top: calc(max(var(--header-height, 92px) - 92px, 0px) + 20px);
+  }
+
+  /* Filter button to grid: 10px, same as the collection page
+     (template-collection.css sets 30px; the collection section overrides it). */
+  .template-search #ProductGridContainer {
+    margin-top: 10px;
   }
 
   .template-search__title {
