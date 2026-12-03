@@ -246,9 +246,6 @@ html.predictive-search-lock body {
   text-underline-offset: 3px;
 }
 
-/* Judge.me badge is inline markup whose line box is shorter than the stars,
-   so the price overlapped it. Make it a fixed-height flex row with real spacing.
-   theme.liquid / custom.css style it with !important, so match that here. */
 .predictive-search .xtreviewbadge.jdgm-widget,
 .predictive-search .xtreviewbadge > a,
 .predictive-search .xtreviewbadge .jdgm-prev-badge {
@@ -287,7 +284,6 @@ html.predictive-search-lock body {
   line-height: 1.3;
 }
 
-/* Swatches and "Shop Now" are hidden in the dropdown; the image and title still link to the product. */
 .predictive-search .product-card__swatches,
 .predictive-search .product-card__link {
   display: none;
@@ -435,6 +431,21 @@ html.predictive-search-lock body {
   .predictive-search__heading {
     font-size: 11px;
   }
+  
+  .predictive-search__group--queries {
+    order: -1;
+  }
+
+  .predictive-search__group--queries .predictive-search__list {
+    gap: 8px;
+  }
+
+  .predictive-search__group--queries .predictive-search__query {
+    padding: 6px 10px;
+    border: 1px solid var(--beige);
+    font-size: 14px;
+    line-height: 18px;
+  }
 
   .header__search-group {
     margin-right: 12px;
@@ -488,9 +499,6 @@ html.predictive-search-lock body {
   }
 
 }
-
-/* 769–1023px: the 276px filter sidebar left 3 columns of ~120–190px cards (badges overflowed).
-   Use 2 columns and a slightly narrower sidebar so cards are ~215–315px wide. */
 @media screen and (min-width: 769px) and (max-width: 1023px) {
 
   .template-search .collection-grid__inner {
@@ -534,15 +542,12 @@ html.predictive-search-lock body {
 }
 
 @media screen and (max-width: 768px) {
-  /* The fixed mobile header is taller than main#MainContent's hard-coded 92px offset (base.css),
-     so it covered the title. Add the difference (--header-height is measured in theme.liquid) plus 20px. */
+
   .template-search__header {
     margin-bottom: 24px;
     padding-top: calc(max(var(--header-height, 92px) - 92px, 0px) + 20px);
   }
 
-  /* Filter button to grid: 10px, same as the collection page
-     (template-collection.css sets 30px; the collection section overrides it). */
   .template-search #ProductGridContainer {
     margin-top: 10px;
   }
