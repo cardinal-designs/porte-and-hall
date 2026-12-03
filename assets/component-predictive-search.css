@@ -1,0 +1,396 @@
+predictive-search {
+  display: block;
+  position: relative;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--blue-secondary);
+}
+
+.search-field__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: brandon, sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.3px;
+  color: var(--blue-secondary);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-field__input:focus {
+  outline: none;
+}
+
+.search-field:focus-within {
+  border-bottom-color: var(--blue);
+}
+
+.search-field__input::placeholder,
+.header__search-input::placeholder {
+  color: var(--gray);
+  opacity: 1;
+}
+
+.search-field__input::-webkit-search-cancel-button,
+.header__search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.search-field__button {
+  display: flex;
+  padding: 0 0 10px 12px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.search-field__button .icon {
+  width: 30px;
+  height: 30px;
+  margin: -6px -6px -6px 0;
+}
+
+.search-field__button .icon path {
+  fill: var(--blue);
+}
+
+/* Loading indicator: dim the input row while a request is in flight */
+predictive-search.is-loading .search-field__button,
+predictive-search.is-loading .header__search-button {
+  opacity: 0.4;
+}
+
+/*================ Dropdown ================*/
+.predictive-search {
+  container-type: inline-size;
+  background: var(--white);
+  color: var(--blue);
+  text-align: left;
+}
+
+.predictive-search[hidden] {
+  display: none;
+}
+
+/* Search page: floating dropdown under the input */
+.template-search__search .predictive-search {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+  border: 1px solid var(--beige);
+  box-shadow: 0 1px 10px #00000030;
+}
+
+/* Header: results expand inside the existing white search panel */
+.header__search .predictive-search {
+  max-width: 1100px;
+  margin: 20px auto 0;
+  max-height: calc(100vh - var(--header-height) - 140px);
+  max-height: calc(100dvh - var(--header-height) - 140px);
+  overflow-y: auto;
+  border-top: 1px solid var(--beige);
+  overscroll-behavior: contain;
+}
+
+.predictive-search__results {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 24px 20px 0;
+}
+
+@container (min-width: 760px) {
+  .predictive-search__results--has-sidebar {
+    grid-template-columns: 220px 1fr;
+    column-gap: 40px;
+  }
+}
+
+.predictive-search__sidebar {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.predictive-search__heading {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--blue);
+}
+
+.predictive-search__list li + li {
+  margin-top: 6px;
+}
+
+.predictive-search__query {
+  display: block;
+  padding: 4px 0;
+  color: var(--blue-secondary);
+  text-decoration: none;
+  font-size: 16px;
+}
+
+/* query.styled_text wraps the untyped part in <mark> */
+.predictive-search__query mark {
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+.predictive-search__query:hover,
+.predictive-search__query[aria-selected="true"] {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/*================ Product cards ================*/
+/* Cards are the theme's grouped-product-card (component-product-card.css);
+   only the grid and the keyboard-selection state are styled here. */
+.predictive-search__products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px 16px;
+}
+
+@container (min-width: 700px) {
+  .predictive-search__products {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+}
+
+.predictive-search__product {
+  outline-offset: 6px;
+}
+
+.predictive-search__product[aria-selected="true"] {
+  outline: 1px solid var(--blue);
+}
+
+/* No hover effects on dropdown cards: keep the primary image only. */
+.predictive-search .product-card__image .aspect-ratio:nth-child(2) {
+  display: none;
+}
+
+/* Compact theme card: same content, scaled down to fit the dropdown.
+   Scoped to .predictive-search so collection/search grids are unaffected. */
+.predictive-search .product-card {
+  gap: 6px;
+}
+
+.predictive-search .product-card__image-label {
+  bottom: 10px;
+  padding: 4px 7px;
+  font-size: 10px;
+}
+
+.predictive-search .product-card__title .h3 {
+  display: block;
+  font-size: 13px;
+  line-height: 125%;
+  letter-spacing: 1.5px;
+}
+
+.predictive-search .product-card__title .body {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 130%;
+}
+
+/* Judge.me badge is inline markup whose line box is shorter than the stars,
+   so the price overlapped it. Make it a fixed-height flex row with real spacing.
+   theme.liquid / custom.css style it with !important, so match that here. */
+.predictive-search .xtreviewbadge.jdgm-widget,
+.predictive-search .xtreviewbadge > a,
+.predictive-search .xtreviewbadge .jdgm-prev-badge {
+  display: flex !important;
+  align-items: center;
+  min-height: 16px;
+  line-height: 16px;
+}
+
+.predictive-search .xtreviewbadge.jdgm-widget {
+  margin: 0 0 4px !important;
+}
+
+.predictive-search .jdgm-prev-badge__stars {
+  display: inline-flex !important;
+  min-height: 0 !important;
+  line-height: 16px;
+}
+
+.predictive-search .jdgm-prev-badge__stars .jdgm-star {
+  font-size: 11px !important;
+}
+
+.predictive-search .jdgm-prev-badge__text {
+  font-size: 11px !important;
+  line-height: 16px !important;
+}
+
+.predictive-search .product-card__price {
+  margin-top: 0 !important;
+  font-size: 14px;
+  line-height: 130%;
+}
+
+/* Swatches and "Shop Now" are hidden in the dropdown; the image and title still link to the product. */
+.predictive-search .product-card__swatches,
+.predictive-search .product-card__link {
+  display: none;
+}
+
+/*================ Footer / empty ================*/
+.predictive-search__footer {
+  grid-column: 1 / -1;
+  position: sticky;
+  bottom: 0;
+  margin: 0 -20px;
+  padding: 16px 20px;
+  background: var(--white);
+  border-top: 1px solid var(--beige);
+}
+
+.predictive-search__view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.predictive-search__view-all .icon {
+  width: 14px;
+  height: 10px;
+  transition: transform 0.2s ease;
+}
+
+.predictive-search__view-all:hover .icon,
+.predictive-search__view-all[aria-selected="true"] .icon {
+  transform: translateX(4px);
+}
+
+.predictive-search__view-all[aria-selected="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.predictive-search__empty {
+  grid-column: 1 / -1;
+  color: var(--blue-secondary);
+}
+
+/*================ Header search panel ================*/
+.header__search-input {
+  background: transparent;
+  font-family: brandon, sans-serif;
+  letter-spacing: 0.3px;
+  color: var(--blue-secondary);
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.header__search-input:focus {
+  outline: none;
+}
+
+.header__search-group:focus-within {
+  border-bottom-color: var(--blue);
+}
+
+@media screen and (max-width: 768px) {
+  .header__search {
+    padding: 16px 0;
+  }
+
+  .header__search .predictive-search {
+    margin-top: 16px;
+    max-height: calc(100vh - var(--mobile-header-height) - 110px);
+    max-height: calc(100dvh - var(--mobile-header-height) - 110px);
+  }
+
+  .header__search-group {
+    margin-right: 12px;
+  }
+
+  .header__search-input {
+    /* 16px+ prevents iOS zoom on focus */
+    font-size: 16px;
+  }
+
+  .predictive-search__results {
+    padding: 20px 0 0;
+  }
+
+  .predictive-search__footer {
+    margin: 0;
+    padding: 14px 0;
+  }
+
+  .template-search__search .predictive-search__results {
+    padding: 20px 16px 0;
+  }
+
+  .template-search__search .predictive-search__footer {
+    margin: 0 -16px;
+    padding: 14px 16px;
+  }
+}
+
+/*================ Search results page ================*/
+.template-search__header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.template-search__title {
+  margin-bottom: 24px;
+}
+
+.template-search__search {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.template-search__summary {
+  margin-top: 24px;
+  color: var(--blue-secondary);
+}
+
+.template-search__empty-cta {
+  display: inline-block;
+  margin-top: 30px;
+  text-decoration: none;
+}
+
+.template-search--empty {
+  padding-bottom: 80px;
+}
+
+@media screen and (max-width: 768px) {
+  .template-search__header {
+    margin-bottom: 24px;
+  }
+
+  .template-search__title {
+    margin-bottom: 16px;
+  }
+
+  .template-search__empty-cta {
+    padding: 16px 40px;
+  }
+}

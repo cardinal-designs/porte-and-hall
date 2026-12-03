@@ -196,7 +196,12 @@
         "other": "{{ count }} results found for “{{ terms }}”"
       },
       "title": "Search results",
-      "search_for": "Search for “{{ terms }}”"
+      "search_for": "Search for “{{ terms }}”",
+      "results_for": "Results for “{{ terms }}”",
+      "view_all": "View all results for “{{ terms }}”",
+      "suggestions": "Suggestions",
+      "collections": "Collections",
+      "predictive_no_results": "No results for “{{ terms }}”"
     },
     "cart": {
       "cart": "Cart"

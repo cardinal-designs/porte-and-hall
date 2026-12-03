@@ -1,6 +1,15 @@
 {{ 'component-cart-drawer.css' | asset_url | stylesheet_tag: preload: true }}
 <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
 
+{%- if section.settings.enable_search -%}
+  {%- comment -%} Dropdown renders the theme's grouped-product-card, so its styles are needed on every page. {%- endcomment -%}
+  <link rel="stylesheet" href="{{ 'component-product-card.css' | asset_url }}" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="{{ 'component-predictive-search.css' | asset_url }}" media="print" onload="this.media='all'">
+  <noscript>{{ 'component-predictive-search.css' | asset_url | stylesheet_tag }}</noscript>
+  <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
 {% liquid
   assign main_menu = section.settings.menu
   if customer and customer.b2b? and section.settings.b2b_menu != blank
@@ -89,7 +98,13 @@
     {%- unless page.handle == 'the-insider' -%}
       <div class="header__icons">
         {% if section.settings.enable_search %}
-          <button class="js-open-search header__icon header__icon--search hide-mobile" aria-label="Open Search Bar">
+          <button
+            type="button"
+            class="js-open-search header__icon header__icon--search"
+            aria-label="Open Search Bar"
+            aria-controls="HeaderSearch"
+            aria-expanded="false"
+          >
             {% render 'icon', icon: 'search' %}
           </button>
         {% endif %}
@@ -161,30 +176,49 @@
     {%- endunless -%}
 
     {% if section.settings.enable_search %}
-      <div class="header__search">
-        <div class="page-width">
+      <div class="header__search" id="HeaderSearch" aria-hidden="true">
+        <predictive-search class="page-width header__predictive">
           <div class="header__search-container">
             <form action="{{ routes.search_url }}" method="get" role="search" class="header__search-form">
               <div class="header__search-group">
+                <label class="visually-hidden" for="Search-In-Modal">{{ 'general.search.search' | t }}</label>
                 <input
                   class="header__search-input"
                   id="Search-In-Modal"
                   type="search"
                   name="q"
                   value="{{ search.terms | escape }}"
-                  placeholder="Search..."
+                  placeholder="{{ section.settings.search_placeholder | escape }}"
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-autocomplete="list"
+                  aria-controls="PredictiveSearchResults-Header"
+                  autocorrect="off"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
                 >
+                <input type="hidden" name="type" value="product">
                 <input type="hidden" name="options[prefix]" value="last">
-                <button class="header__search-button" aria-label="{{ 'general.search.search' | t }}">
+                <button type="submit" class="header__search-button" aria-label="{{ 'general.search.search' | t }}">
                   {% render 'icon', icon: 'search' %}
                 </button>
               </div>
             </form>
-            <button class="js-close-search header__search-close">
+            <button type="button" class="js-close-search header__search-close" aria-label="Close search">
               {% render 'icon', icon: 'close' %}
             </button>
           </div>
-        </div>
+          <div
+            class="predictive-search"
+            id="PredictiveSearchResults-Header"
+            role="listbox"
+            aria-label="{{ 'general.search.search' | t }}"
+            data-predictive-search
+            hidden
+          ></div>
+          <span class="visually-hidden" role="status" data-predictive-search-status></span>
+        </predictive-search>
       </div>
     {% endif %}
   </div>
@@ -370,28 +404,60 @@
   </script>
 {% endif %}
 
-{% javascript %}
-  const openSearch = document.querySelector('.js-open-search');
-  const closeSearch = document.querySelector('.js-close-search');
-  const search = document.querySelector('.header__search');
+{%- if section.settings.enable_search -%}
+<script>
+  (function () {
+    const search = document.getElementById('HeaderSearch');
+    if (!search) return;
 
-  if(openSearch) {
-    openSearch.addEventListener('click', () => {
-    if (search.classList.contains('is-visible')) {
-      search.classList.remove('is-visible');
-    } else {
+    const openButton = document.querySelector('.js-open-search');
+    const closeButton = search.querySelector('.js-close-search');
+    const input = search.querySelector('input[type="search"]');
+    const predictive = search.querySelector('predictive-search');
+
+    const isOpen = () => search.classList.contains('is-visible');
+
+    const open = () => {
       search.classList.add('is-visible');
-    }
-  });
-  }
+      search.setAttribute('aria-hidden', 'false');
+      openButton?.setAttribute('aria-expanded', 'true');
+      // Wait for visibility to apply before focusing (iOS needs the element visible).
+      requestAnimationFrame(() => {
+        input?.focus();
+        input?.select();
+      });
+    };
 
-  if(closeSearch) {
-    closeSearch.addEventListener('click', () => {
-    search.classList.remove('is-visible');
-  });
-  }
+    const close = (returnFocus) => {
+      if (!isOpen()) return;
+      search.classList.remove('is-visible');
+      search.setAttribute('aria-hidden', 'true');
+      openButton?.setAttribute('aria-expanded', 'false');
+      predictive?.close?.();
+      if (returnFocus) openButton?.focus();
+    };
 
-{% endjavascript %}
+    openButton?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      isOpen() ? close(false) : open();
+    });
+
+    closeButton?.addEventListener('click', () => close(true));
+
+    // Escape on a closed dropdown closes the whole panel.
+    search.addEventListener('predictive-search:escape', () => close(true));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen() && !search.contains(document.activeElement)) close(true);
+    });
+
+    // Click outside the header closes the panel.
+    document.addEventListener('click', (event) => {
+      if (isOpen() && !event.target.closest('.outer-header-wrapper, .header')) close(false);
+    });
+  })();
+</script>
+{%- endif -%}
 
 {% schema %}
 {
@@ -460,6 +526,12 @@
       "id": "enable_search",
       "label": "Enable Search",
       "default": true
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "Search doormats, runners, area mats..."
     }
   ],
   "blocks": [

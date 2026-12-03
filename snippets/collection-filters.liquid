@@ -1,15 +1,24 @@
 {% liquid
-  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  unless results
+    assign results = collection
+  endunless
+
+  assign is_search = false
+  if request.page_type == 'search'
+    assign is_search = true
+  endif
+
+  assign sort_by = results.sort_by | default: results.default_sort_by
   assign total_active_values = 0
-  if collection.url
-    assign results_url = collection.url
+  if results.url
+    assign results_url = results.url
   else
-    assign terms = collection.terms | escape
-    assign results_url = '?q=' | append: terms | append: '&options%5Bprefix%5D=last&sort_by=' | append: sort_by
+    assign terms = results.terms | escape
+    assign results_url = '?q=' | append: terms | append: '&type=product&options%5Bprefix%5D=last&sort_by=' | append: sort_by
   endif
 %}
 
-{% for filter in collection.filters %}
+{% for filter in results.filters %}
   {% if filter.type == 'list' %}
     {% assign total_active_values = total_active_values | plus: filter.active_values.size %}
   {% elsif filter.type == 'price_range' and filter.min_value.value or filter.max_value.value %}
@@ -25,10 +34,15 @@
 
 <collection-filters
   class="collection-filters"
-  data-collection-url="{{ collection.url }}"
-  data-current-sort="{{ collection.sort_by | default: collection.default_sort_by }}"
+  data-collection-url="{{ results.url }}"
+  data-current-sort="{{ results.sort_by | default: results.default_sort_by }}"
 >
   <form class="filters-form">
+    {%- if is_search -%}
+      <input type="hidden" name="q" value="{{ results.terms | escape }}">
+      <input type="hidden" name="type" value="product">
+      <input type="hidden" name="options[prefix]" value="last">
+    {%- endif -%}
     <div class="collection-filters" id="filters">
       <div class="collection-filters__container">
         {% comment %}
@@ -62,7 +76,7 @@
               <div id="active-filters" class="hide-desktop">
                 {% if total_active_values > 0 %}
                   <div class="collection-filters__active-filters">
-                    {% for filter in collection.filters %}
+                    {% for filter in results.filters %}
                       {% case filter.type %}
                         {% when 'list' %}
                           {% comment %} {% if filter.label == 'Size' %}
@@ -108,7 +122,7 @@
               <div class="collection-filters__filters" id="filter-dropdowns">
                 <button class="text-link js-clear-all-filters js-clear-all-filters--close blue hide-mobile">Clear All</button>
                 <div class="collection-filters__dropdowns">
-                  {% for filter in collection.filters %}
+                  {% for filter in results.filters %}
                     {% assign total_active_values = total_active_values | plus: filter.active_values.size %}
                     {% assign downcase_filter = filter.label | downcase %}
                     <div class="collection-filters__dropdown">
@@ -300,15 +314,15 @@
         </div>
         <div class="collection-filters__right">
           {% comment %}
-            <p class="collection-filters__results caption-2" id="product-results">{{ collection.products_count }} Product{% unless collection.products_count == 1 %}s{% endunless %}</p>
+            <p class="collection-filters__results caption-2" id="product-results">{{ results.products_count }} Product{% unless results.products_count == 1 %}s{% endunless %}</p>
           {% endcomment %}
           <div class="filters-container sorting">
             <div class="collection-filters__dropdown">
               <button class="collection-filters__dropdown-button">
                 <span class="collection-filters__dropdown-button-sort-header hide-mobile">Sort By</span>
                 <span class="collection-filters__dropdown-active-sort">
-                  {% for option in collection.sort_options %}
-                    {% assign collection_sort_by = collection.sort_by | default: collection.default_sort_by %}
+                  {% for option in results.sort_options %}
+                    {% assign collection_sort_by = results.sort_by | default: results.default_sort_by %}
                     {% if option.value == collection_sort_by %}
                       {{ option.name | escape }}
                     {% endif %}
@@ -318,9 +332,9 @@
               </button>
               <div class="collection-filters__dropdown-wrapper">
                 <div class="collection-filters__dropdown-container">
-                  {% for option in collection.sort_options %}
+                  {% for option in results.sort_options %}
                     {% unless option.value == 'manual' %}
-                      {% assign collection_sort_by = collection.sort_by | default: collection.default_sort_by %}
+                      {% assign collection_sort_by = results.sort_by | default: results.default_sort_by %}
                       <input
                         type="radio"
                         class="collection-filters__filter-button sort-by"

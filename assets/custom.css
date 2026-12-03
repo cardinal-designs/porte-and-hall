@@ -550,3 +550,70 @@ button.rebuy-button.is-disabled {
   }
 
 }
+
+/*========== Header search icons Start ==========*/
+
+.header__icon--search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 -6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.header__icon--search .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.header__icon--search .icon path,
+.header__search-button .icon path {
+  fill: var(--blue);
+}
+
+.header__search-button,
+.header__search-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 0 10px;
+  background: none;
+  border: 0;
+  color: var(--blue);
+  cursor: pointer;
+}
+
+.header__search-container .header__search-button .icon {
+  width: 30px;
+  height: 30px;
+  margin: -6px -6px -6px 0;
+}
+
+.header__search-container .header__search-close .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.header__search-button:hover,
+.header__search-close:hover {
+  opacity: 0.7;
+}
+
+@media screen and (max-width: 768px) {
+
+  .header__icon--search,
+  .header__icon--search .icon {
+    width: 30px;
+    height: 30px;
+  }
+
+}
+
+/*========== Header search icons End ==========*/

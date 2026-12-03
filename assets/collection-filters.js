@@ -250,13 +250,13 @@ class collectionFilters extends HTMLElement {
           document.getElementById(section.id).innerHTML = htmlContent.getElementById(section.id) ? htmlContent.getElementById(section.id).innerHTML : ""
         });
 
-        document.querySelector("#product-grid li:first-of-type").scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
+        document.querySelector("#product-grid li:first-of-type")?.scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
 
         // Replace dropdown filters
         const dropdownContents = this.querySelectorAll('.collection-filters__dropdown-container');
         dropdownContents.forEach(content => {
-          const newContent = htmlContent.getElementById(content.id).innerHTML;
-          content.innerHTML = newContent;
+          const newContent = htmlContent.getElementById(content.id);
+          if (newContent) content.innerHTML = newContent.innerHTML;
         });
         this.disableLoading();
       })

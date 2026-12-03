@@ -1,58 +1,146 @@
-{% if predictive_search.performed %}
-  <div id="predictive-search-results">
-    {% if predictive_search.resources.products.size > 0 %} 
-      <h2 id="predictive-search-products" class="predictive-search__heading text-body caption-with-letter-spacing">
-        {{ 'templates.search.products' | t }}
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign terms = predictive_search.terms
+    assign encoded_terms = terms | url_encode
+    assign search_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=product&options%5Bprefix%5D=last'
 
-        <svg aria-hidden="true" focusable="false" role="presentation" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
-          <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
-        </svg>
-      </h2>
-    {% endif %}
-    <ul id="predictive-search-results-list" class="predictive-search__results-list list-unstyled" role="listbox" aria-labelledby="predictive-search-products">
-      {% for product in predictive_search.resources.products %}
-        <li id="predictive-search-option-{{ forloop.index }}" class="predictive-search__list-item" role="option" aria-selected="false">
-          <a href="{{ product.url }}" class="predictive-search__item predictive-search__item--link link link--text" tabindex="-1">
-            {% if product.featured_media != blank %}
-              <img class="predictive-search__image"
-                src="{{ product.featured_media | img_url: '150x' }}"
-                alt="{{ product.featured_media.alt }}"
-                width="50"
-                height="{{ 50 | divided_by: product.featured_media.preview_image.aspect_ratio }}"
-              >
-            {% endif %}
-            <div class="predictive-search__item-content{% unless settings.predictive_search_show_vendor or settings.predictive_search_show_price %} predictive-search__item-content--centered{% endunless %}">
-              {% if settings.predictive_search_show_vendor %} 
-                <span class="visually-hidden">{{ 'accessibility.vendor' | t }}</span><div class="predictive-search__item-vendor caption-with-letter-spacing">{{ product.vendor }}</div>
-              {% endif %}
-              <h3 class="predictive-search__item-heading h5">{{ product.title }}</h3> 
-              {% if settings.predictive_search_show_price %}
-                {% render 'price', product: product, use_variant: true, show_badges: false %} 
-              {% endif %}
+    assign queries = predictive_search.resources.queries
+    assign products = predictive_search.resources.products
+
+    assign visible_collections = ''
+    for c in predictive_search.resources.collections
+      if c.title contains ' |' or c.metafields.seo.noindex == true
+        continue
+      endif
+      assign visible_collections = visible_collections | append: c.handle | append: ','
+    endfor
+    assign visible_collection_handles = visible_collections | split: ','
+
+    assign has_sidebar = false
+    if queries.size > 0 or visible_collection_handles.size > 0
+      assign has_sidebar = true
+    endif
+  -%}
+
+  <div class="predictive-search__results{% if has_sidebar %} predictive-search__results--has-sidebar{% endif %}" data-predictive-search-results>
+    {%- if products.size == 0 and has_sidebar == false -%}
+      <p class="predictive-search__empty body">
+        {{ 'templates.search.predictive_no_results' | t: terms: terms }}
+      </p>
+    {%- else -%}
+      {%- if has_sidebar -%}
+        <div class="predictive-search__sidebar">
+          {%- if queries.size > 0 -%}
+            <div class="predictive-search__group" role="group" aria-labelledby="PredictiveSearchHeading-queries">
+              <p class="predictive-search__heading h3" id="PredictiveSearchHeading-queries">
+                {{ 'templates.search.suggestions' | t }}
+              </p>
+              <ul class="predictive-search__list list-unstyled" role="presentation">
+                {%- for query in queries limit: 5 -%}
+                  <li role="presentation">
+                    <a
+                      href="{{ query.url }}&type=product"
+                      class="predictive-search__query body"
+                      role="option"
+                      aria-selected="false"
+                      data-predictive-option
+                    >
+                      {{- query.styled_text -}}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
             </div>
-          </a>
-        </li>
-      {% endfor %}
-      <li id="predictive-search-option-search-keywords" class="predictive-search__list-item" role="option">
-        <button class="predictive-search__item predictive-search__item--term link link--text h5 animate-arrow" tabindex="-1">
-          {{ 'templates.search.search_for' | t: terms: predictive_search.terms }}
-          {% render 'icon' icon: 'arrow' %}
-        </button>
-      </li> 
-    </ul>
+          {%- endif -%}
 
-    <div class="predictive-search__loading-state" aria-hidden="true">
-      <svg aria-hidden="true" focusable="false" role="presentation" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
-        <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
-      </svg>
+          {%- if visible_collection_handles.size > 0 -%}
+            <div class="predictive-search__group" role="group" aria-labelledby="PredictiveSearchHeading-collections">
+              <p class="predictive-search__heading h3" id="PredictiveSearchHeading-collections">
+                {{ 'templates.search.collections' | t }}
+              </p>
+              <ul class="predictive-search__list list-unstyled" role="presentation">
+                {%- for c in predictive_search.resources.collections -%}
+                  {%- unless visible_collection_handles contains c.handle -%}
+                    {%- continue -%}
+                  {%- endunless -%}
+                  <li role="presentation">
+                    <a
+                      href="{{ c.url }}"
+                      class="predictive-search__query body"
+                      role="option"
+                      aria-selected="false"
+                      data-predictive-option
+                    >
+                      {{- c.title | escape -}}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if products.size > 0 -%}
+        <div class="predictive-search__group predictive-search__group--products" role="group" aria-labelledby="PredictiveSearchHeading-products">
+          <p class="predictive-search__heading h3" id="PredictiveSearchHeading-products">
+            {{ 'templates.search.products' | t }}
+          </p>
+          <ul class="predictive-search__products list-unstyled" role="presentation">
+            {%- comment -%}
+              Same card as the collection grid / search results page (grouped-product-card),
+              with the same grouped-collection title lookup. The card holds several links,
+              so the <li> is the listbox option; predictive-search.js follows its first link.
+            {%- endcomment -%}
+            {%- for product in products limit: 4 -%}
+              {%- liquid
+                assign grouped_collection = nil
+                for product_collection in product.collections
+                  if product_collection.title contains ' |'
+                    assign grouped_collection = product_collection
+                  endif
+                endfor
+                assign card_title = grouped_collection.title | default: product.title
+              -%}
+              <li
+                class="predictive-search__product"
+                role="option"
+                aria-selected="false"
+                aria-label="{{ card_title | remove: '3 x 5' | replace: ' | ', ' ' | escape }}"
+                data-predictive-option
+              >
+                {% render 'grouped-product-card',
+                  product_card_product: product,
+                  collection: grouped_collection,
+                  title: card_title,
+                  button_text: 'Shop Now'
+                %}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    <div class="predictive-search__footer">
+      <a
+        href="{{ search_url }}"
+        class="predictive-search__view-all h3 blue"
+        role="option"
+        aria-selected="false"
+        data-predictive-option
+      >
+        {{ 'templates.search.view_all' | t: terms: terms }}
+        {% render 'icon', icon: 'arrow' %}
+      </a>
     </div>
   </div>
 
-  <span class="hidden" data-predictive-search-live-region-count-value>
-    {% if search.results_count == 0 %}
-      {{ 'templates.search.no_results' | t: terms: predictive_search.terms }}
-    {% else %}
-      {{ 'templates.search.results_with_count' | t: terms: predictive_search.terms, count: predictive_search.resources.products.size }}
-    {% endif %}
+  <span hidden data-predictive-search-count>
+    {%- if products.size == 0 -%}
+      {{ 'templates.search.predictive_no_results' | t: terms: terms }}
+    {%- else -%}
+      {{ 'templates.search.results_with_count' | t: count: products.size }}
+    {%- endif -%}
   </span>
-{% endif %}
+{%- endif -%}

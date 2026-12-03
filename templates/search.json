@@ -11,23 +11,13 @@
   "sections": {
     "main": {
       "type": "main-search",
-      "custom_css": [
-        ".xtsearchproduct {list-style: none;}",
-        ".xtsearchproduct .product-card {display: block !important;}",
-        ".xtsearchproduct .product-card__title {font-size: 18px; font-weight: bold; padding-top: 12px;}"
-      ],
       "settings": {
-        "image_ratio": "square",
-        "show_secondary_image": false,
-        "add_image_padding": false,
-        "show_image_outline": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "enable_filtering": false,
-        "enable_sorting": false,
-        "collapse_on_larger_devices": false,
-        "article_show_date": true,
-        "article_show_author": false
+        "placeholder": "Search doormats, runners, area mats...",
+        "enable_load_more": true,
+        "products_per_page": 20,
+        "hide_tag": false,
+        "empty_link_label": "Shop All",
+        "empty_link": "shopify://collections/shop-all"
       }
     }
   },
