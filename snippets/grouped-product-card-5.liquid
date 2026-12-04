@@ -114,10 +114,6 @@
             <div class="product-card__image-label body-xs {% if template.suffix == 'last-chance' %}hidden{% endif %}">
               {{ card_badge | escape }}
             </div>
-          {% elsif product_card_product.first_available_variant.metafields.filters.use != blank %}
-            <div class="product-card__image-label body-xs {% if template.suffix == 'last-chance' %}hidden{% endif %}">
-            {{ product_card_product.first_available_variant.metafields.filters.use.value.first }}
-            </div> 
           {% elsif lowercase_tags contains 'final sale' %}
           <div class="product-card__image-label body-xs">
             Final Sale
@@ -126,6 +122,10 @@
           <div class="product-card__image-label body-xs {% if template.suffix == 'last-chance' or template.suffix == 'best-sellers' or template.suffix == 'badge-reduction' %}hidden{% endif %}">
             Best Seller
           </div>
+          {% elsif product_card_product.first_available_variant.metafields.filters.use != blank %}
+            <div class="product-card__image-label body-xs {% if template.suffix == 'last-chance' %}hidden{% endif %}">
+            {{ product_card_product.first_available_variant.metafields.filters.use.value.first }}
+            </div> 
           {% elsif lowercase_tags contains 'indoor' and lowercase_tags contains 'outdoor' %}
             <div class="product-card__image-label body-xs {% if template.suffix == 'last-chance' %}hidden{% endif %}">
             Indoor/Outdoor
