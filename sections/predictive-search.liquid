@@ -11,6 +11,7 @@
 
     assign queries = predictive_search.resources.queries
     assign products = predictive_search.resources.products
+    assign pages = predictive_search.resources.pages
 
     assign visible_collections = ''
     for c in predictive_search.resources.collections
@@ -23,7 +24,7 @@
   -%}
 
   <div class="predictive-search__results" data-predictive-search-results>
-    {%- if products.size == 0 and queries.size == 0 and visible_collection_handles.size == 0 -%}
+    {%- if products.size == 0 and queries.size == 0 and pages.size == 0 and visible_collection_handles.size == 0 -%}
       <p class="predictive-search__empty">
         {{ 'templates.search.predictive_no_results' | t: terms: terms }}
       </p>
@@ -87,6 +88,29 @@
                   data-predictive-option
                 >
                   {{- c.title | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+
+      {%- if pages.size > 0 -%}
+        <div class="predictive-search__group predictive-search__group--pages" role="group" aria-labelledby="PredictiveSearchHeading-pages">
+          <p class="predictive-search__heading" id="PredictiveSearchHeading-pages">
+            {{ 'templates.search.pages' | t }}
+          </p>
+          <ul class="predictive-search__list list-unstyled" role="presentation">
+            {%- for result_page in pages limit: 5 -%}
+              <li role="presentation">
+                <a
+                  href="{{ result_page.url }}"
+                  class="predictive-search__query"
+                  role="option"
+                  aria-selected="false"
+                  data-predictive-option
+                >
+                  {{- result_page.title | escape -}}
                 </a>
               </li>
             {%- endfor -%}

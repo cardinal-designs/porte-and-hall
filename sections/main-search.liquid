@@ -77,11 +77,15 @@
           {{ 'templates.search.results_for' | t: terms: search.terms }}
         </p>
       {%- else -%}
-        <p class="template-search__summary body" role="status">
+        <p class="template-search__summary body" role="status" data-search-no-results>
           {{ 'templates.search.no_results' | t: terms: search.terms }}
         </p>
+        {%- comment -%} Swapped in by <search-pages> when only pages match. {%- endcomment -%}
+        <p class="template-search__summary body" data-search-pages-only hidden>
+          {{ 'templates.search.results_for' | t: terms: search.terms }}
+        </p>
         {%- if section.settings.empty_link != blank -%}
-          <a href="{{ section.settings.empty_link }}" class="button template-search__empty-cta">
+          <a href="{{ section.settings.empty_link }}" class="button template-search__empty-cta" data-search-no-results>
             {{ section.settings.empty_link_label | escape }}
           </a>
         {%- endif -%}
@@ -169,7 +173,62 @@
       </div>
     </div>
   {%- endif -%}
+
+  {%- if search.performed and search.terms != blank -%}
+    {%- comment -%}
+      Pages are shown after the products. The product grid stays product-only
+      (filters / load more), so matching pages are fetched from the predictive
+      search API and rendered by sections/search-pages.liquid.
+    {%- endcomment -%}
+    <search-pages
+      class="search-pages page-width"
+      data-terms="{{ search.terms | escape }}"
+      hidden
+    ></search-pages>
+  {%- endif -%}
 </div>
+
+<script>
+  if (!customElements.get('search-pages')) {
+    customElements.define(
+      'search-pages',
+      class SearchPages extends HTMLElement {
+        connectedCallback() {
+          const terms = this.dataset.terms;
+          if (!terms) return;
+          const base = (window.routes && window.routes.predictive_search_url) || '/search/suggest';
+          const params = new URLSearchParams({
+            q: terms,
+            section_id: 'search-pages',
+            'resources[type]': 'page',
+            'resources[limit]': '10',
+          });
+
+          fetch(`${base}?${params.toString()}`)
+            .then((response) => (response.ok ? response.text() : ''))
+            .then((text) => {
+              const html = new DOMParser().parseFromString(text, 'text/html');
+              const results = html.querySelector('[data-search-pages-results]');
+              if (!results) return;
+              this.replaceChildren(results);
+              this.hidden = false;
+
+              // No products but pages matched: show "Results for" instead of "No results".
+              const root = this.closest('.template-search');
+              if (!root) return;
+              root.querySelectorAll('[data-search-no-results]').forEach((el) => (el.hidden = true));
+              const pagesOnly = root.querySelector('[data-search-pages-only]');
+              if (pagesOnly) {
+                pagesOnly.hidden = false;
+                pagesOnly.setAttribute('role', 'status');
+              }
+            })
+            .catch(() => {});
+        }
+      }
+    );
+  }
+</script>
 
 {% schema %}
 {

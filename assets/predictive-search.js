@@ -170,7 +170,7 @@ if (!customElements.get('predictive-search')) {
       const params = new URLSearchParams({
         q: query,
         section_id: 'predictive-search',
-        'resources[type]': 'product,collection,query',
+        'resources[type]': 'product,collection,page,query',
         'resources[limit]': '8',
         'resources[limit_scope]': 'each',
         'resources[options][unavailable_products]': 'last',

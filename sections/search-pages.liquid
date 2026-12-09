@@ -1,0 +1,29 @@
+{%- comment -%}
+  Page results for the search page. Not placed on any template: main-search.liquid
+  fetches it through the predictive search API (section_id=search-pages,
+  resources[type]=page) and inserts it below the product grid. The full search
+  page is product-only (filters / load more), so pages are loaded separately here.
+{%- endcomment -%}
+{%- if predictive_search.performed and predictive_search.resources.pages.size > 0 -%}
+  <div class="search-pages__inner" data-search-pages-results>
+    <h2 class="search-pages__heading predictive-search__heading">
+      {{ 'templates.search.pages' | t }}
+    </h2>
+    <ul class="search-pages__list list-unstyled">
+      {%- for result_page in predictive_search.resources.pages -%}
+        <li class="search-pages__item">
+          <a href="{{ result_page.url }}" class="search-pages__link">
+            <span class="search-pages__title h4">{{ result_page.title | escape }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Search pages",
+  "settings": []
+}
+{% endschema %}
