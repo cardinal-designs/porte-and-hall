@@ -47,6 +47,35 @@
     <!-- Icons -->
     <div class="header__icons">
 
+      {% comment %} QA #6: add the search + account icons to the Meet the Porter page. {% endcomment %}
+      <button
+        type="button"
+        class="js-open-search header__icon header__icon--search"
+        aria-label="Open Search Bar"
+        aria-controls="HeaderSearch"
+        aria-expanded="false"
+      >
+        {% render 'icon', icon: 'search' %}
+      </button>
+
+      {% if shop.customer_accounts_enabled %}
+        <a
+          href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+          class="header__icon header__icon--account"
+        >
+          {% render 'icon', icon: 'account' %}
+          <span class="visually-hidden">
+            {% liquid
+              if customer
+                echo 'customer.account_fallback' | t
+              else
+                echo 'customer.log_in' | t
+              endif
+            %}
+          </span>
+        </a>
+      {% endif %}
+
       {% if template != 'cart' %}
         <button
           class="js-open-cart header__icon header__icon--cart"
@@ -86,35 +115,81 @@
       {% endif %}
     </div>
 
-    {% if section.settings.enable_search %}
-      <div class="header__search">
-        <div class="page-width">
-          <div class="header__search-container">
-            <form action="{{ routes.search_url }}" method="get" role="search" class="header__search-form">
-              <div class="header__search-group">
-                <input
-                  class="header__search-input"
-                  id="Search-In-Modal"
-                  type="search"
-                  name="q"
-                  value="{{ search.terms | escape }}"
-                  placeholder="Search..."
-                >
-                <input type="hidden" name="options[prefix]" value="last">
-                <button class="header__search-button" aria-label="{{ 'general.search.search' | t }}">
-                  {% render 'icon', icon: 'search' %}
-                </button>
-              </div>
-            </form>
-            <button class="js-close-search header__search-close">
-              {% render 'icon', icon: 'close' %}
-            </button>
-          </div>
+    {% comment %} QA #6: search bar opened by the search icon above (always available on this page). {% endcomment %}
+    <div class="header__search" id="HeaderSearch" aria-hidden="true">
+      <div class="page-width">
+        <div class="header__search-container">
+          <form action="{{ routes.search_url }}" method="get" role="search" class="header__search-form">
+            <div class="header__search-group">
+              <label class="visually-hidden" for="Search-In-Modal">{{ 'general.search.search' | t }}</label>
+              <input
+                class="header__search-input"
+                id="Search-In-Modal"
+                type="search"
+                name="q"
+                value="{{ search.terms | escape }}"
+                placeholder="Search..."
+              >
+              <input type="hidden" name="options[prefix]" value="last">
+              <button type="submit" class="header__search-button" aria-label="{{ 'general.search.search' | t }}">
+                {% render 'icon', icon: 'search' %}
+              </button>
+            </div>
+          </form>
+          <button type="button" class="js-close-search header__search-close" aria-label="Close search">
+            {% render 'icon', icon: 'close' %}
+          </button>
         </div>
       </div>
-    {% endif %}
+    </div>
   </div>
 </header>
+
+<script>
+  (function () {
+    const search = document.getElementById('HeaderSearch');
+    if (!search) return;
+
+    const openButton = document.querySelector('.js-open-search');
+    const closeButton = search.querySelector('.js-close-search');
+    const input = search.querySelector('input[type="search"]');
+
+    const isOpen = () => search.classList.contains('is-visible');
+
+    const open = () => {
+      search.classList.add('is-visible');
+      search.setAttribute('aria-hidden', 'false');
+      openButton?.setAttribute('aria-expanded', 'true');
+      // Focus within the gesture so the cursor is ready and iOS raises the keyboard.
+      input?.focus();
+      input?.select();
+    };
+
+    const close = (returnFocus) => {
+      if (!isOpen()) return;
+      search.classList.remove('is-visible');
+      search.setAttribute('aria-hidden', 'true');
+      openButton?.setAttribute('aria-expanded', 'false');
+      if (returnFocus) openButton?.focus();
+    };
+
+    openButton?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      isOpen() ? close(false) : open();
+    });
+
+    closeButton?.addEventListener('click', () => close(true));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) close(true);
+    });
+
+    // Click outside the header closes the panel.
+    document.addEventListener('click', (event) => {
+      if (isOpen() && !event.target.closest('.outer-header-wrapper, .header')) close(false);
+    });
+  })();
+</script>
 {%- capture sameas_urls -%}
   {%- if settings.social_twitter_link != blank -%}{{ settings.social_twitter_link }},{%- endif -%}
   {%- if settings.social_facebook_link != blank -%}{{ settings.social_facebook_link }},{%- endif -%}

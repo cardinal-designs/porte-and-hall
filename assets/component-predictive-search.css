@@ -98,6 +98,16 @@ predictive-search.is-loading .header__search-button {
   box-shadow: 0 1px 10px #00000030;
 }
 
+/* QA #1: widen the desktop dropdown out of the 600px input column so it stays above the fold */
+@media screen and (min-width: 769px) {
+  .template-search__search .predictive-search {
+    left: 50%;
+    right: auto;
+    width: min(1100px, 92vw);
+    transform: translateX(-50%);
+  }
+}
+
 /* Header: full-width panel under the search bar, black rule above
    (the panel's own black bottom border closes it off). */
 .header__search .predictive-search {
@@ -349,7 +359,8 @@ html.predictive-search-lock body {
 .header__search {
   top: 0;
   bottom: 0;
-  z-index: 10;
+  /* QA #5: above the nav (z-index 200 on collection pages) so the search bar isn't cut off */
+  z-index: 210;
   display: flex;
   align-items: center;
   padding: 0;
@@ -431,11 +442,8 @@ html.predictive-search-lock body {
   .predictive-search__heading {
     font-size: 11px;
   }
-  
-  .predictive-search__group--queries {
-    order: -1;
-  }
 
+  /* QA #2: match desktop order (products → collections → suggested) — removed the mobile-only order: -1 */
   .predictive-search__group--queries .predictive-search__list {
     gap: 8px;
   }
@@ -498,6 +506,12 @@ html.predictive-search-lock body {
     margin-bottom: 60px;
   }
 
+  /* QA #7: drop the max-height so all desktop search filters are visible, not clipped */
+  .template-search .collection-filters__slideout-content {
+    max-height: none;
+    overflow: visible;
+  }
+
 }
 @media screen and (min-width: 769px) and (max-width: 1023px) {
 
@@ -524,6 +538,9 @@ html.predictive-search-lock body {
 .template-search__search {
   max-width: 600px;
   margin: 0 auto;
+  position: relative;
+  /* QA #3: sit above the sticky mobile FILTER bar so suggestions aren't covered */
+  z-index: 5;
 }
 
 .template-search__summary {

@@ -1312,12 +1312,14 @@ header.condensed .header__menu {
   border-bottom: 1px solid black;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  /* QA #4: flip visibility instantly on open so the input is focusable right away (delay only on close) */
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
 .header__search.is-visible {
   opacity: 1;
   visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s linear 0s;
 }
 
 .header__search-container {

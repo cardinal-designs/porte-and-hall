@@ -426,10 +426,15 @@
       search.classList.add('is-visible');
       search.setAttribute('aria-hidden', 'false');
       openButton?.setAttribute('aria-expanded', 'true');
-      // Wait for visibility to apply before focusing (iOS needs the element visible).
+      // QA #4: focus inside the click gesture so the cursor is ready and iOS raises the keyboard
+      input?.focus();
+      input?.select();
+      // Fallback for browsers that need a frame after the visibility change
       requestAnimationFrame(() => {
-        input?.focus();
-        input?.select();
+        if (document.activeElement !== input) {
+          input?.focus();
+          input?.select();
+        }
       });
     };
 

@@ -37,3 +37,44 @@
 .header__icon--cart {
   width: auto;
 }
+
+/* QA #6: search + account icons on the Meet the Porter page — size, align and contrast */
+.header__icons {
+  display: flex;
+  align-items: center;
+}
+
+.header__icon--search,
+.header__icon--account,
+.header__icon--cart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  width: auto;
+}
+
+.header__icons .header__icon--search svg,
+.header__icons .header__icon--account svg,
+.header__icons .header__icon--cart svg {
+  display: block;
+  height: 100%;
+}
+
+.header__icons .header__icon--search svg {
+  height: 36px;
+}
+
+.header__icon--search svg path,
+.header__icon--account svg path {
+  fill: #fff !important;
+}
+
+.header__icons .header__icon svg {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+}
+
+/* Anchor the search bar below the header */
+.header {
+  position: relative;
+}
