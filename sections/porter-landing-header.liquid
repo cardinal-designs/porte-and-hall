@@ -1,6 +1,12 @@
 {{ 'component-cart-drawer.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
 {{ 'porter-landing-header.css' | asset_url | stylesheet_tag }}
+{%- comment -%} QA #6: the predictive search panel + its product cards are styled by these stylesheets (loaded by header.liquid). Load them here too so the search bar and results render correctly on porter-landing pages. {%- endcomment -%}
+<link rel="stylesheet" href="{{ 'component-product-card.css' | asset_url }}" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{{ 'component-predictive-search.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript>{{ 'component-product-card.css' | asset_url | stylesheet_tag }}{{ 'component-price.css' | asset_url | stylesheet_tag }}{{ 'component-predictive-search.css' | asset_url | stylesheet_tag }}</noscript>
+<script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
 
 <header class="header">
   <div class="header--center header--inner page-width">
@@ -115,10 +121,10 @@
       {% endif %}
     </div>
 
-    {% comment %} QA #6: search bar opened by the search icon above (always available on this page). {% endcomment %}
+    {% comment %} QA #6: search bar + predictive search, matching the homepage header. {% endcomment %}
     <div class="header__search" id="HeaderSearch" aria-hidden="true">
-      <div class="page-width">
-        <div class="header__search-container">
+      <predictive-search class="header__predictive">
+        <div class="header__search-container page-width">
           <form action="{{ routes.search_url }}" method="get" role="search" class="header__search-form">
             <div class="header__search-group">
               <label class="visually-hidden" for="Search-In-Modal">{{ 'general.search.search' | t }}</label>
@@ -129,7 +135,16 @@
                 name="q"
                 value="{{ search.terms | escape }}"
                 placeholder="Search..."
+                role="combobox"
+                aria-expanded="false"
+                aria-autocomplete="list"
+                aria-controls="PredictiveSearchResults-Header"
+                autocorrect="off"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
               >
+              <input type="hidden" name="type" value="product">
               <input type="hidden" name="options[prefix]" value="last">
               <button type="submit" class="header__search-button" aria-label="{{ 'general.search.search' | t }}">
                 {% render 'icon', icon: 'search' %}
@@ -140,7 +155,16 @@
             {% render 'icon', icon: 'close' %}
           </button>
         </div>
-      </div>
+        <div
+          class="predictive-search"
+          id="PredictiveSearchResults-Header"
+          role="listbox"
+          aria-label="{{ 'general.search.search' | t }}"
+          data-predictive-search
+          hidden
+        ></div>
+        <span class="visually-hidden" role="status" data-predictive-search-status></span>
+      </predictive-search>
     </div>
   </div>
 </header>
@@ -153,6 +177,7 @@
     const openButton = document.querySelector('.js-open-search');
     const closeButton = search.querySelector('.js-close-search');
     const input = search.querySelector('input[type="search"]');
+    const predictive = search.querySelector('predictive-search');
 
     const isOpen = () => search.classList.contains('is-visible');
 
@@ -160,9 +185,16 @@
       search.classList.add('is-visible');
       search.setAttribute('aria-hidden', 'false');
       openButton?.setAttribute('aria-expanded', 'true');
-      // Focus within the gesture so the cursor is ready and iOS raises the keyboard.
+      // QA #4: focus inside the click gesture so the cursor is ready and iOS raises the keyboard
       input?.focus();
       input?.select();
+      // Fallback for browsers that need a frame after the visibility change
+      requestAnimationFrame(() => {
+        if (document.activeElement !== input) {
+          input?.focus();
+          input?.select();
+        }
+      });
     };
 
     const close = (returnFocus) => {
@@ -170,6 +202,7 @@
       search.classList.remove('is-visible');
       search.setAttribute('aria-hidden', 'true');
       openButton?.setAttribute('aria-expanded', 'false');
+      predictive?.close?.();
       if (returnFocus) openButton?.focus();
     };
 
@@ -180,8 +213,11 @@
 
     closeButton?.addEventListener('click', () => close(true));
 
+    // Escape on a closed dropdown closes the whole panel.
+    search.addEventListener('predictive-search:escape', () => close(true));
+
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) close(true);
+      if (event.key === 'Escape' && isOpen() && !search.contains(document.activeElement)) close(true);
     });
 
     // Click outside the header closes the panel.
