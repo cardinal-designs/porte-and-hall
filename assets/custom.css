@@ -461,6 +461,97 @@ button.rebuy-button.is-disabled {
 
 /*========== Header ==========*/
 
+/*========== Header icon sizing ==========*/
+
+/* Every header icon glyph is 22px tall; each button is the size of its glyph. */
+.header__icons {
+  display: flex;
+  align-items: center;
+  column-gap: 20px;
+}
+
+.header__icons > div {
+  display: flex;
+  align-items: center;
+}
+
+.header__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+
+/* shopify-account and its slot are inline by default and add a line box that
+   pushes the account icon up; lay them out as flex so it centres like the rest. */
+.header__icons shopify-account,
+.header__icons [slot="signed-out-avatar"] {
+  display: flex;
+  align-items: center;
+}
+
+/* Each SVG has different empty space around its glyph, so size each one so the
+   visible glyph is the same height (22px). The search SVG has a lot of padding
+   inside its viewBox, so it is drawn larger. */
+.header__icon .icon {
+  flex: 0 0 auto;
+  width: auto;
+  height: 22px;
+}
+
+/* The magnifier's ink spans 3.07-16 of its 20-unit viewBox. At 34px it is
+   22px tall like the other glyphs; the negative margins trim the empty space
+   so the button is exactly the size of the visible glyph. */
+.header__icon--search .icon.icon--search {
+  width: 34px;
+  height: 34px;
+  margin: -5px -7px -7px -5px;
+}
+
+.header__icon--cart,
+.header__icon--menu {
+  margin: 0;
+}
+
+/* The hamburger is much wider than tall; at 22px tall it reads heavier than the
+   other icons, so draw it at 18px tall (27px wide). */
+.header__icon--menu .icon {
+  height: 18px;
+}
+
+/* The account button sits inside shopify-account's shadow DOM, so page CSS
+   cannot reach .account-button. It is exposed as the "signed-out-avatar" part. */
+shopify-account::part(signed-out-avatar) {
+  min-width: auto;
+  min-height: auto;
+}
+
+/* base.css hides the hamburger from 990px up. The display set above would
+   override that, so restore it here. */
+@media screen and (min-width: 990px) {
+  .header__icon--menu {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .header__icons {
+    column-gap: 16px;
+  }
+
+  /* Account icon is hidden on mobile; remove its wrapper so it takes no space. */
+  .header__icons > div:has(.header__icon--account) {
+    display: none;
+  }
+}
+
+
 /* Policy pages (/policies/*)
    Overrides the theme defaults in base.css. Privacy Policy content carries its
    own inline styles; the element rules below mirror them for the other policies. */
